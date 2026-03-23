@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html ng-app="employeeLoanApp">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Loan Management</title>
+    <link rel="stylesheet" href="plugins/bootstrap.min.css">
+    <script src="plugins/angular.min.js"></script>
+</head>
+<body ng-controller="employeeLoanCtrl" class="p-4">
+<div class="container mt-5">
+    <div class="d-flex  mb-4">
+    <h2 >Employee Loan Management</h2>
+    <button class="btn btn-secondary ms-auto" ng-click="gotoback()">Back</button></div>
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">Approved Loans</div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Customer ID</th>
+                        <th>Loan Type</th>
+                        <th>Approved Amount</th>
+                        <th>Interest Rate (%)</th>
+                        <th>Total Payable</th>
+                        <th>Paid Amount</th>
+                        <th>Remaining</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="loan in approvedLoans">
+                        <td>{{loan.loan_id}}</td>
+                        <td>{{loan.cust_id}}</td>
+                        <td>{{loan.loan_type}}</td>
+                        <td>{{loan.loan_amount | currency}}</td>
+                        <td>{{loan.interest_rate}}</td>
+                        <td>{{loan.total_payable | currency}}</td>
+                        <td>{{loan.paid_amount | currency}}</td>
+                        <td>{{loan.remaining_amount | currency}}</td>
+                        <td>{{loan.status | uppercase}}</td>
+                    </tr>
+                    <tr ng-if="approvedLoans.length==0">
+                        <td colspan="9" class="text-center">No approved loans yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">Pending Loan Requests</div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Customer ID</th>
+                        <th>Account ID</th>
+                        <th>Loan Type</th>
+                        <th>Approved Amount</th>
+                        <th>Interest Rate (%)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="loan in pendingLoans">
+                        <td>{{loan.loan_id}}</td>
+                        <td>{{loan.cust_id}}</td>
+                        <td>{{loan.account_id}}</td>
+                        <td>{{loan.loan_type}}</td>
+                        <td>
+                            <input type="number" ng-model="loan.approved_amount" placeholder="Enter Amount" class="form-control">
+                        </td>
+                        <td>
+                            <input type="number" ng-model="loan.interest_rate" placeholder="Enter Interest" class="form-control">
+                        </td>
+                        <td>
+                            <button class="btn btn-success btn-sm mb-1" ng-click="approveLoan(loan)">Approve</button>
+                            <button class="btn btn-danger btn-sm" ng-click="rejectLoan(loan)">Reject</button>
+                        </td>
+                    </tr>
+                    <tr ng-if="pendingLoans.length==0">
+                        <td colspan="8" class="text-center">No pending loan requests</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

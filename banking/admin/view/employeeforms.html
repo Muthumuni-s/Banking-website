@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<head>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/2.5.6/ui-bootstrap-tpls.min.js"></script>
+</head>
+<form name="empForm" ng-submit="submitEmployee()" novalidate>
+<div class="mb-3">
+<label>Name</label>
+<input type="text" class="form-control" name="emp_name"
+ng-model="employee.emp_name" ng-pattern="/^[A-Za-z]+$/" required>
+</div>
+<div class="text-danger" ng-show="empForm.emp_name.$touched">
+  <small ng-show="empForm.emp_name.$error.required">Name is required</small>
+  <small ng-show="empForm.emp_name.$error.pattern">Only letters allowed</small>
+</div>
+<div class="mb-3">
+<label>Phone</label>
+<input type="text" class="form-control" name="phone"
+ng-model="employee.phone" ng-pattern="/^[0-9]{10}$/" required>
+</div>
+<div class="text-danger" ng-show="empForm.phone.$touched">
+  <small ng-show="empForm.phone.$error.required">Phone is required</small>
+  <small ng-show="empForm.phone.$error.pattern">Enter valid 10-digit number</small>
+</div>
+<div class="mb-3">
+<label>Gender</label>
+<select class="form-control"
+ng-model="employee.gender">
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+<option value="other">Other</option>
+</select>
+</div>
+<div class="mb-3">
+<label>Email</label>
+<input type="email" class="form-control" name="email"
+ng-model="employee.email" required>
+</div>
+<div class="text-danger" ng-show="empForm.email.$touched">
+  <small ng-show="empForm.email.$error.required">Email is required</small>
+</div>
+<div class="mb-3">
+<label>Aadhar</label>
+<input type="text" class="form-control" name="aadhar"
+ng-model="employee.aadhar_no" ng-pattern="/^[0-9]{12}$/" required>
+</div>
+<div class="text-danger" ng-show="empForm.aadhar.$touched">
+  <small ng-show="empForm.aadhar.$error.required">Aadhar is required</small>
+  <small ng-show="empForm.aadhar.$error.pattern">Aadhar must be 12 digits</small>
+</div>
+<div class="mb-3">
+<label>Position</label>
+<input type="text" class="form-control" name="position"
+ng-model="employee.position" required>
+</div>
+<div class="text-danger" ng-show="empForm.position.$touched">
+  <small ng-show="empForm.position.$error.required">Position is required</small>
+</div>
+<div class="mb-3">
+<label>Branch ID</label>
+<input type="text" class="form-control" name="branch"
+ng-model="employee.branch_id" required>
+</div>
+<div class="text-danger" ng-show="empForm.branch.$touched">
+  <small ng-show="empForm.branch.$error.required">Branch is required</small>
+</div>
+<hr>
+<h5>Address</h5>
+
+<div class="mb-2">
+<input class="form-control"
+placeholder="Address Type" name="address"
+ng-model="address.address_type" required>
+</div>
+<div class="text-danger" ng-show="empForm.address.$touched">
+  <small ng-show="empForm.address.$error.required">Address type is required</small>
+</div>
+<div class="mb-2">
+<input class="form-control" name="line1"
+placeholder="Line 1"
+ng-model="address.address_line1" required>
+</div>
+<div class="text-danger" ng-show="empForm.line1.$touched">
+  <small ng-show="empForm.line1.$error.required"> address line1 is required</small>
+</div>
+<div class="mb-2">
+<input class="form-control"
+placeholder="Line 2"
+ng-model="address.address_line2">
+</div>
+<div class="mb-2 position-relative">
+  <label>City</label>
+  <input type="text"
+         class="form-control"
+         name="city"
+         ng-model="address.city"
+         ng-change="filterCities()"
+         ng-blur="hideCitiesDelayed()"
+         autocomplete="off"
+         required>
+  <ul class="list-group position-absolute w-100"
+      ng-show="filteredCities.length > 0"
+      ng-mousedown="$event.preventDefault()"
+      style="z-index:9999; max-height:200px; overflow-y:auto;">
+    <li class="list-group-item"
+        ng-repeat="city in filteredCities"
+        ng-click="selectCity(city)"
+        style="cursor:pointer">
+      {{city}}
+    </li>
+  </ul>
+</div>
+<div class="text-danger" ng-show="empForm.city.$touched">
+  <small ng-show="empForm.city.$error.required">City is required</small>
+</div>
+<input type="number" class="form-control" placeholder="Pincode" 
+ name="pincode" ng-model="address.pincode" required ng-pattern="/^[0-9]{6}$/">
+ <div class="text-danger" ng-show="empForm.pincode.$touched">
+  <small ng-show="empForm.pincode.$error.required">Pincode is required</small>
+  <small ng-show="empForm.pincode.$error.pattern">Pincode allowed only 6 digits</small>
+ </div>
+<button type="submit"
+class="btn btn-success" ng-disabled="empForm.$invalid">
+{{editMode ? 'Update' : 'Save'}}
+</button>
+
+</form>

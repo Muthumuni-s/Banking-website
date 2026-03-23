@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html ng-app="empApp">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Dashboard</title>
+</head>
+<body ng-controller="dashboardCtrl">
+    <div class="container mt-5" ng-controller="dashboardCtrl">
+    <h1 class="mb-4">Employee Dashboard</h1>
+    <div class="d-flex gap-3 mt-5">
+        <button class="btn btn-pastel-blue" ng-click="goTo('transaction')">Transaction</button>
+        <button class="btn btn-pastel-green" ng-click="goTo('customer')">Customer</button>
+        <button class="btn btn-pastel-yellow" ng-click="goTo('account')">Customer Account</button>
+        <button ng-click="goTo('loan')" class="btn btn-pastel-pink">Loan</button>
+    </div>
+</div>
+</body>
+</html>

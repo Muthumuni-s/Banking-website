@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="container mt-5" ng-controller="dashboardCtrl">
+    <h1 class="mb-4">Admin Dashboard</h1>
+    <div class="d-flex gap-3">
+        <button class="btn btn-pastel-blue" ng-click="goTo('employee')">Employee</button>
+        <button class="btn btn-pastel-green" ng-click="goTo('customer')">Customer</button>
+        <button class="btn btn-pastel-yellow" ng-click="goTo('account')">Account</button>
+        <button ng-click="goTo('branch')" class="btn btn-pastel-pink">Branch</button>
+    </div>
+</div>
+</body>
+</html>

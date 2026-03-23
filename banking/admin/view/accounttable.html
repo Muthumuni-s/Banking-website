@@ -1,0 +1,143 @@
+<div class="container mt-4">
+    <h3>Account Table</h3>
+
+    <!-- Controls -->
+    <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+        <button class="btn btn-secondary"      ng-click="gotoback()">Back</button>
+        <button class="btn btn-pastel-yellow"  ng-click="openAddAccountModal()">Add Account</button>
+
+        <input type="text" class="form-control ms-auto"
+               style="max-width:260px"
+               placeholder="Search accounts..."
+               ng-model="searchText"
+               ng-change="setPage(1)">
+
+        <div class="d-flex align-items-center gap-2">
+            <label class="mb-0 text-secondary small">Rows:</label>
+            <select class="form-select form-select-sm w-auto"
+                    ng-model="pageSize"
+                    ng-options="n for n in pageSizeOptions"
+                    ng-change="setPage(1)">
+            </select>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive border rounded">
+        <table class="table table-bordered table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="sortable" ng-click="setSortCol('account_type')"
+                        ng-class="{'active-sort': sortCol === 'account_type'}">
+                        Type <span class="sort-icon" ng-bind="getSortIcon('account_type')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('account_number')"
+                        ng-class="{'active-sort': sortCol === 'account_number'}">
+                        Number <span class="sort-icon" ng-bind="getSortIcon('account_number')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('opening_date')"
+                        ng-class="{'active-sort': sortCol === 'opening_date'}">
+                        Opening Date <span class="sort-icon" ng-bind="getSortIcon('opening_date')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('branch_name')"
+                        ng-class="{'active-sort': sortCol === 'branch_name'}">
+                        Branch <span class="sort-icon" ng-bind="getSortIcon('branch_name')"></span>
+                    </th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-if="getPagedData().length === 0">
+                    <td colspan="5" class="text-center text-muted py-4">No accounts found</td>
+                </tr>
+                <tr ng-repeat="a in getPagedData()">
+                    <td>{{a.account_type}}</td>
+                    <td>{{a.account_number}}</td>
+                    <td>{{a.opening_date | date:'yyyy-MM-dd'}}</td>
+                    <td>{{a.branch_name}}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" ng-click="editAccount(a)">Edit</button>
+                        <button class="btn btn-danger btn-sm"  ng-click="deleteAccount(a.account_id)">Delete</button>
+                        <button class="btn btn-info btn-sm"    ng-click="viewAccount(a)">View</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+        <small class="text-muted">{{getPaginationInfo()}}</small>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                <a class="page-link" ng-click="setPage(currentPage - 1)">&laquo;</a>
+            </li>
+            <li class="page-item"
+                ng-repeat="p in getPageNumbers()"
+                ng-class="{active: p === currentPage}">
+                <a class="page-link" ng-click="setPage(p)">{{p}}</a>
+            </li>
+            <li class="page-item" ng-class="{disabled: currentPage === totalPages()}">
+                <a class="page-link" ng-click="setPage(currentPage + 1)">&raquo;</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="accountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{editMode ? 'Edit Account' : 'Add Account'}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <select class="form-control mb-2" ng-model="account.account_type">
+                    <option>Savings</option>
+                    <option>Current</option>
+                </select>
+                <input class="form-control mb-2" placeholder="Account Number"
+                       ng-model="account.account_number">
+                <input type="date" class="form-control mb-2"
+                       ng-model="account.opening_date">
+                <select class="form-control mb-2" ng-model="account.branch_id">
+                    <option value="">Select Branch</option>
+                    <option ng-repeat="b in branches" ng-value="b.branch_id">{{b.branch_name}}</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success"   ng-click="saveAccount()">Submit</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal fade" id="viewAccountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Account Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Type:</strong>         {{currentAccount.account_type}}</p>
+                <p><strong>Number:</strong>        {{currentAccount.account_number}}</p>
+                <p><strong>Opening Date:</strong>  {{currentAccount.opening_date | date:'yyyy-MM-dd'}}</p>
+                <p><strong>Branch:</strong>        {{currentAccount.branch_name}}</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    th.sortable { cursor: pointer; white-space: nowrap; }
+    th.sortable .sort-icon { font-size: 11px; opacity: 0.5; margin-left: 4px; }
+    th.sortable:hover .sort-icon { opacity: 1; }
+    th.active-sort .sort-icon { opacity: 1; color: #0d6efd; }
+</style>

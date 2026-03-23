@@ -1,0 +1,146 @@
+<div class="container mt-4">
+    <h3>Customer Table</h3>
+
+    <!-- Controls -->
+    <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+        <button class="btn btn-secondary" ng-click="gotoback()">Back</button>
+        <button class="btn btn-primary"   ng-click="openAddModal()">Add Customer</button>
+
+        <input type="text" class="form-control ms-auto"
+               style="max-width:260px"
+               placeholder="Search customers..."
+               ng-model="searchText"
+               ng-change="setPage(1)">
+
+        <div class="d-flex align-items-center gap-2">
+            <label class="mb-0 text-secondary small">Rows:</label>
+            <select class="form-select form-select-sm w-auto"
+                    ng-model="pageSize"
+                    ng-options="n for n in pageSizeOptions"
+                    ng-change="setPage(1)">
+            </select>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive border rounded">
+        <table class="table table-bordered table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="sortable" ng-click="setSortCol('cust_name')"
+                        ng-class="{'active-sort': sortCol === 'cust_name'}">
+                        Name <span class="sort-icon" ng-bind="getSortIcon('cust_name')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('phone')"
+                        ng-class="{'active-sort': sortCol === 'phone'}">
+                        Phone <span class="sort-icon" ng-bind="getSortIcon('phone')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('dob')"
+                        ng-class="{'active-sort': sortCol === 'dob'}">
+                        DOB <span class="sort-icon" ng-bind="getSortIcon('dob')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('age')"
+                        ng-class="{'active-sort': sortCol === 'age'}">
+                        Age <span class="sort-icon" ng-bind="getSortIcon('age')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('gender')"
+                        ng-class="{'active-sort': sortCol === 'gender'}">
+                        Gender <span class="sort-icon" ng-bind="getSortIcon('gender')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('email')"
+                        ng-class="{'active-sort': sortCol === 'email'}">
+                        Email <span class="sort-icon" ng-bind="getSortIcon('email')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('aadhar_no')"
+                        ng-class="{'active-sort': sortCol === 'aadhar_no'}">
+                        Aadhar <span class="sort-icon" ng-bind="getSortIcon('aadhar_no')"></span>
+                    </th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-if="getPagedData().length === 0">
+                    <td colspan="8" class="text-center text-muted py-4">No customers found</td>
+                </tr>
+                <tr ng-repeat="c in getPagedData()">
+                    <td>{{c.cust_name}}</td>
+                    <td>{{c.phone}}</td>
+                    <td>{{c.dob | date:'yyyy-MM-dd'}}</td>
+                    <td>{{c.age}}</td>
+                    <td>{{c.gender}}</td>
+                    <td>{{c.email}}</td>
+                    <td>{{c.aadhar_no}}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" ng-click="editCustomer(c)">Edit</button>
+                        <button class="btn btn-danger btn-sm"  ng-click="deleteCustomer(c.cust_id)">Delete</button>
+                        <button class="btn btn-info btn-sm"    ng-click="viewCustomer(c)">View</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+        <small class="text-muted">{{getPaginationInfo()}}</small>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                <a class="page-link" ng-click="setPage(currentPage - 1)">&laquo;</a>
+            </li>
+            <li class="page-item"
+                ng-repeat="p in getPageNumbers()"
+                ng-class="{active: p === currentPage}">
+                <a class="page-link" ng-click="setPage(p)">{{p}}</a>
+            </li>
+            <li class="page-item" ng-class="{disabled: currentPage === totalPages()}">
+                <a class="page-link" ng-click="setPage(currentPage + 1)">&raquo;</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="customerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{modalTitle}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" ng-include="'view/customerform.html'"></div>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal fade" id="viewCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Customer Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Name:</strong>         {{currentCustomer.cust_name}}</p>
+                <p><strong>Phone:</strong>         {{currentCustomer.phone}}</p>
+                <p><strong>DOB:</strong>           {{currentCustomer.dob | date:'yyyy-MM-dd'}}</p>
+                <p><strong>Age:</strong>           {{currentCustomer.age}}</p>
+                <p><strong>Gender:</strong>        {{currentCustomer.gender}}</p>
+                <p><strong>Email:</strong>         {{currentCustomer.email}}</p>
+                <p><strong>Aadhar:</strong>        {{currentCustomer.aadhar_no}}</p>
+                <p><strong>Address Type:</strong>  {{currentCustomer.address_type}}</p>
+                <p><strong>Line 1:</strong>        {{currentCustomer.address_line1}}</p>
+                <p><strong>Line 2:</strong>        {{currentCustomer.address_line2}}</p>
+                <p><strong>City:</strong>          {{currentCustomer.city}}</p>
+                <p><strong>Pincode:</strong>       {{currentCustomer.pincode}}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    th.sortable { cursor: pointer; white-space: nowrap; }
+    th.sortable .sort-icon { font-size: 11px; opacity: 0.5; margin-left: 4px; }
+    th.sortable:hover .sort-icon { opacity: 1; }
+    th.active-sort .sort-icon { opacity: 1; color: #0d6efd; }
+</style>

@@ -1,0 +1,125 @@
+<div class="container mt-4">
+    <h2>Transactions</h2>
+    <button class="btn btn-success me-2 mb-2" ng-click="openForm('credit')">Credit</button>
+    <button class="btn btn-danger me-2 mb-2" ng-click="openForm('debit')">Debit</button>
+    <button class="btn btn-secondary mb-2" ng-click="gotoback()">Back</button>
+
+    <!-- Transaction Form -->
+    <div ng-show="showForm" class="mt-4">
+        <h4>{{form.type | uppercase}} Form</h4>
+        <form ng-submit="submitTransaction()">
+            <div class="mb-3">
+                <label>Account No</label>
+                <input type="text" class="form-control" ng-model="form.account_no" readonly>
+            </div>
+            <div class="mb-3">
+                <label>Amount</label>
+                <input type="number" class="form-control" ng-model="form.amount" required>
+            </div>
+            <div class="mb-3">
+                <label>Transaction Date</label>
+                <input type="date" class="form-control" ng-model="form.trans_date" required>
+            </div>
+            <div class="mb-3">
+                <label>Type</label>
+                <input type="text" class="form-control" ng-model="form.type" readonly>
+            </div>
+            <button class="btn btn-primary me-2" type="submit">Submit</button>
+            <button class="btn btn-secondary" type="button" ng-click="cancelForm()">Cancel</button>
+        </form>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="mt-5">
+        <h4>My Transactions</h4>
+
+        <!-- Search + Rows per page -->
+        <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+            <input type="text" class="form-control"
+                   style="max-width:260px"
+                   placeholder="Search transactions..."
+                   ng-model="searchText"
+                   ng-change="setPage(1)">
+
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <label class="mb-0 text-secondary small">Rows:</label>
+                <select class="form-select form-select-sm w-auto"
+                        ng-model="pageSize"
+                        ng-options="n for n in pageSizeOptions"
+                        ng-change="setPage(1)">
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive border rounded">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="sortable" ng-click="setSortCol('type')"
+                            ng-class="{'active-sort': sortCol === 'type'}">
+                            Type <span class="sort-icon" ng-bind="getSortIcon('type')"></span>
+                        </th>
+                        <th class="sortable" ng-click="setSortCol('amount')"
+                            ng-class="{'active-sort': sortCol === 'amount'}">
+                            Amount <span class="sort-icon" ng-bind="getSortIcon('amount')"></span>
+                        </th>
+                        <th class="sortable" ng-click="setSortCol('transaction_date')"
+                            ng-class="{'active-sort': sortCol === 'transaction_date'}">
+                            Transaction Date <span class="sort-icon" ng-bind="getSortIcon('transaction_date')"></span>
+                        </th>
+                        <th class="sortable" ng-click="setSortCol('status')"
+                            ng-class="{'active-sort': sortCol === 'status'}">
+                            Status <span class="sort-icon" ng-bind="getSortIcon('status')"></span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-if="getPagedData().length === 0">
+                        <td colspan="4" class="text-center text-muted py-4">No transactions found</td>
+                    </tr>
+                    <tr ng-repeat="tr in getPagedData()">
+                        <td>{{tr.type | uppercase}}</td>
+                        <td>&#8377; {{tr.amount}}</td>
+                        <td>{{tr.transaction_date | date:'yyyy-MM-dd'}}</td>
+                        <td>
+                            <span class="black"
+                                  ng-class="{
+                                    'bg-warning text-dark': tr.status === 'pending',
+                                    'bg-success':           tr.status === 'accepted',
+                                    'bg-danger':            tr.status === 'rejected'
+                                  }">
+                                {{tr.status | uppercase}}
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+            <small class="text-muted">{{getPaginationInfo()}}</small>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                    <a class="page-link" ng-click="setPage(currentPage - 1)">&laquo;</a>
+                </li>
+                <li class="page-item"
+                    ng-repeat="p in getPageNumbers()"
+                    ng-class="{active: p === currentPage}">
+                    <a class="page-link" ng-click="setPage(p)">{{p}}</a>
+                </li>
+                <li class="page-item" ng-class="{disabled: currentPage === totalPages()}">
+                    <a class="page-link" ng-click="setPage(currentPage + 1)">&raquo;</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+    th.sortable { cursor: pointer; white-space: nowrap; }
+    th.sortable .sort-icon { font-size: 11px; opacity: 0.5; margin-left: 4px; }
+    th.sortable:hover .sort-icon { opacity: 1; }
+    th.active-sort .sort-icon { opacity: 1; color: #0d6efd; }
+</style>

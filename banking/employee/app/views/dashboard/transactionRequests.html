@@ -1,0 +1,107 @@
+<div class="container mt-5">
+    <div class="d-flex mb-4 align-items-center">
+        <h2>Pending Transaction Requests</h2>
+        <button class="btn btn-secondary ms-auto" ng-click="gotoback()">Back</button>
+    </div>
+
+    <!-- Controls -->
+    <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+        <input type="text" class="form-control"
+               style="max-width:260px"
+               placeholder="Search transactions..."
+               ng-model="searchText"
+               ng-change="setPage(1)">
+
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <label class="mb-0 text-secondary small">Rows:</label>
+            <select class="form-select form-select-sm w-auto"
+                    ng-model="pageSize"
+                    ng-options="n for n in pageSizeOptions"
+                    ng-change="setPage(1)">
+            </select>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive border rounded">
+        <table class="table table-bordered table-striped table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th class="sortable" ng-click="setSortCol('req_id')"
+                        ng-class="{'active-sort': sortCol === 'req_id'}">
+                        Request ID <span class="sort-icon" ng-bind="getSortIcon('req_id')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('account_id')"
+                        ng-class="{'active-sort': sortCol === 'account_id'}">
+                        Account ID <span class="sort-icon" ng-bind="getSortIcon('account_id')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('type')"
+                        ng-class="{'active-sort': sortCol === 'type'}">
+                        Type <span class="sort-icon" ng-bind="getSortIcon('type')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('amount')"
+                        ng-class="{'active-sort': sortCol === 'amount'}">
+                        Amount <span class="sort-icon" ng-bind="getSortIcon('amount')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('transaction_date')"
+                        ng-class="{'active-sort': sortCol === 'transaction_date'}">
+                        Date <span class="sort-icon" ng-bind="getSortIcon('transaction_date')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('status')"
+                        ng-class="{'active-sort': sortCol === 'status'}">
+                        Status <span class="sort-icon" ng-bind="getSortIcon('status')"></span>
+                    </th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-if="getPagedData().length === 0">
+                    <td colspan="7" class="text-center text-muted py-4">No transactions found</td>
+                </tr>
+                <tr ng-repeat="req in getPagedData()">
+                    <td>{{req.req_id}}</td>
+                    <td>{{req.account_id}}</td>
+                    <td>{{req.type}}</td>
+                    <td>{{req.amount}}</td>
+                    <td>{{req.transaction_date}}</td>
+                    <td>{{req.status | uppercase}}</td>
+                    <td>
+                        <button ng-if="req.status === 'pending'"
+                                class="btn btn-success btn-sm me-1"
+                                ng-click="processRequest(req.req_id, 'approve')">Approve</button>
+                        <button ng-if="req.status === 'pending'"
+                                class="btn btn-danger btn-sm"
+                                ng-click="processRequest(req.req_id, 'reject')">Reject</button>
+                        <span ng-if="req.status !== 'pending'"
+                              class="text-muted small">{{req.status | uppercase}}</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+        <small class="text-muted">{{getPaginationInfo()}}</small>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                <a class="page-link" ng-click="setPage(currentPage - 1)">&laquo;</a>
+            </li>
+            <li class="page-item"
+                ng-repeat="p in getPageNumbers()"
+                ng-class="{active: p === currentPage}">
+                <a class="page-link" ng-click="setPage(p)">{{p}}</a>
+            </li>
+            <li class="page-item" ng-class="{disabled: currentPage === totalPages()}">
+                <a class="page-link" ng-click="setPage(currentPage + 1)">&raquo;</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    th.sortable { cursor: pointer; white-space: nowrap; }
+    th.sortable .sort-icon { font-size: 11px; opacity: 0.5; margin-left: 4px; }
+    th.sortable:hover .sort-icon { opacity: 1; }
+    th.active-sort .sort-icon { opacity: 1; color: #ffc107; }
+</style>

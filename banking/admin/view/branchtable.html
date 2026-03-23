@@ -1,0 +1,134 @@
+<div class="container mt-4">
+    <h2>Branch Management</h2>
+
+    <!-- Controls -->
+    <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+        <button class="btn btn-secondary"    ng-click="gotoback()">Back</button>
+        <button class="btn btn-pastel-blue"  ng-click="openAddBranch()">Add Branch</button>
+
+        <input type="text" class="form-control ms-auto"
+               style="max-width:260px"
+               placeholder="Search branches..."
+               ng-model="searchText"
+               ng-change="setPage(1)">
+
+        <div class="d-flex align-items-center gap-2">
+            <label class="mb-0 text-secondary small">Rows:</label>
+            <select class="form-select form-select-sm w-auto"
+                    ng-model="pageSize"
+                    ng-options="n for n in pageSizeOptions"
+                    ng-change="setPage(1)">
+            </select>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive border rounded">
+        <table class="table table-bordered table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="sortable" ng-click="setSortCol('branch_id')"
+                        ng-class="{'active-sort': sortCol === 'branch_id'}">
+                        ID <span class="sort-icon" ng-bind="getSortIcon('branch_id')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('branch_name')"
+                        ng-class="{'active-sort': sortCol === 'branch_name'}">
+                        Name <span class="sort-icon" ng-bind="getSortIcon('branch_name')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('phone')"
+                        ng-class="{'active-sort': sortCol === 'phone'}">
+                        Phone <span class="sort-icon" ng-bind="getSortIcon('phone')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('location')"
+                        ng-class="{'active-sort': sortCol === 'location'}">
+                        Location <span class="sort-icon" ng-bind="getSortIcon('location')"></span>
+                    </th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-if="getPagedData().length === 0">
+                    <td colspan="5" class="text-center text-muted py-4">No branches found</td>
+                </tr>
+                <tr ng-repeat="b in getPagedData()">
+                    <td>{{b.branch_id}}</td>
+                    <td>{{b.branch_name}}</td>
+                    <td>{{b.phone}}</td>
+                    <td>{{b.location}}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" ng-click="editBranch(b)">Edit</button>
+                        <button class="btn btn-danger btn-sm"  ng-click="deleteBranch(b.branch_id)">Delete</button>
+                        <button class="btn btn-info btn-sm"    ng-click="viewBranch(b)">View</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+        <small class="text-muted">{{getPaginationInfo()}}</small>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                <a class="page-link" ng-click="setPage(currentPage - 1)">&laquo;</a>
+            </li>
+            <li class="page-item"
+                ng-repeat="p in getPageNumbers()"
+                ng-class="{active: p === currentPage}">
+                <a class="page-link" ng-click="setPage(p)">{{p}}</a>
+            </li>
+            <li class="page-item" ng-class="{disabled: currentPage === totalPages()}">
+                <a class="page-link" ng-click="setPage(currentPage + 1)">&raquo;</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="branchModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>{{branchTitle}}</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="form-control mb-2"
+                       placeholder="Branch Name" ng-model="branch.branch_name">
+                <input type="text" class="form-control mb-2"
+                       placeholder="Phone" ng-model="branch.phone">
+                <input type="text" class="form-control mb-2"
+                       placeholder="Location" ng-model="branch.location">
+                <button class="btn btn-success" ng-click="submitBranch()">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal fade" id="viewBranchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>Branch Details</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>ID:</strong>       {{currentBranch.branch_id}}</p>
+                <p><strong>Name:</strong>     {{currentBranch.branch_name}}</p>
+                <p><strong>Phone:</strong>    {{currentBranch.phone}}</p>
+                <p><strong>Location:</strong> {{currentBranch.location}}</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    th.sortable { cursor: pointer; white-space: nowrap; }
+    th.sortable .sort-icon { font-size: 11px; opacity: 0.5; margin-left: 4px; }
+    th.sortable:hover .sort-icon { opacity: 1; }
+    th.active-sort .sort-icon { opacity: 1; color: #0d6efd; }
+</style>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html ng-app="customerLoanApp">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Loan Portal</title>
+    <link rel="stylesheet" href="plugins/bootstrap.min.css">
+    <script src="plugins/angular.min.js"></script>
+</head>
+<body ng-controller="customerLoanCtrl" class="p-4">
+
+<div class="container">
+    <div class="d-flex mb-2 mt-5">
+    <h2 class="mb-2 ">Customer Loan Portal</h2>
+    <button class="btn btn-secondary ms-auto mb-2" ng-click="gotoback()">Back</button></div>
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">Apply for a Loan</div>
+        <div class="card-body">
+            <form ng-submit="applyLoan()">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label>Loan Type</label>
+                        <select ng-model="newLoan.loan_type" class="form-control" required>
+                            <option value="">Select Loan Type</option>
+                            <option value="Education">Education</option>
+                            <option value="Home">Home</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Vehicle">Vehicle</option>
+                            <option value="Business">Business</option>
+                            <option value="Gold">Gold</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label>Purpose of Loan</label>
+                        <input type="text" ng-model="newLoan.loan_purpose" class="form-control" placeholder="E.g., Home Renovation, Car Purchase" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Loan Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loan Status -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">Your Loan Status</div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Loan Type</th>
+                        <th>Approved Amount</th>
+                        <th>Interest Rate (%)</th>
+                        <th>Total Payable</th>
+                        <th>Paid Amount</th>
+                        <th>Remaining Amount</th>
+                        <th>Status</th>
+                        <th>Make Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="loan in myLoans">
+                        <td>{{loan.loan_id}}</td>
+                        <td>{{loan.loan_type}}</td>
+                        <td>{{loan.loan_amount | currency}}</td>
+                        <td>{{loan.interest_rate}}</td>
+                        <td>{{loan.total_payable | currency}}</td>
+                        <td>{{loan.paid_amount | currency}}</td>
+                        <td>{{loan.remaining_amount | currency}}</td>
+                        <td>{{loan.status | uppercase}}</td>
+                        <td>
+                            <div ng-if="loan.status=='approved'">
+                                <input type="number" ng-model="loan.pay_amount" placeholder="Enter amount" class="form-control mb-1">
+                                <button class="btn btn-success btn-sm" ng-click="makePayment(loan)">Pay</button>
+                            </div>
+                            <span ng-if="loan.status!='approved'">-</span>
+                        </td>
+                    </tr>
+                    <tr ng-if="myLoans.length==0">
+                        <td colspan="10" class="text-center">No loan records found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html ng-app="bankApp">
+<head>
+    <meta charset="UTF-8">
+    <title>Banking Admin Panel</title>
+    <link rel="stylesheet" href="plugins/bootstrap.min.css">
+    <script src="plugins/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="plugins/angular.min.js"></script>
+    <script src="plugins/angular-route.min.js"></script>
+    <script src="apps.js"></script>
+    <script src="controllers/loginctrl.js"></script>
+    <script src="controllers/employeectrl.js"></script>
+    <script src="controllers/dashboardCtrl.js"></script>
+    <script src="controllers/branchctrl.js"></script>
+    <script src="service/branchservice.js"></script>
+    <script src="service/empService.js"></script>
+    <script src="service/customerService.js"></script>
+    <script src="controllers/customeCtrl.js"></script>
+    <script src="service/accountservice.js"></script>
+    <script src="service/addressservice.js"></script>
+    <script src="controllers/accountctrl.js"></script>
+</head>
+<body>
+    <div class="flex-grow-1 p-4">
+
+        <div ng-view></div>
+
+    </div>
+</body>
+</html>
+
+
+<!-- <div class="container mt-5" ng-controller="adminCtrl">
+    <h1 class="mb-4">Admin Dashboard</h1>
+    <div class="d-flex gap-3">
+        <button class="btn btn-pastel-blue" ng-click="goTo('employees')">Employee</button>
+        <button class="btn btn-pastel-green" ng-click="goTo('customers')">Customer</button>
+        <button class="btn btn-pastel-yellow" ng-click="goTo('accounts')">Account</button>
+        <button ng-click="goTo('branch')" class="btn btn-pastel-pink">Branch</button>
+    </div>
+</div> -->

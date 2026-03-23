@@ -1,0 +1,89 @@
+
+<h3>Customer Form</h3>
+<form ng-submit="submitCustomer()">
+
+  <div class="mb-3">
+    <label>Name</label>
+    <input type="text" class="form-control" ng-model="customer.cust_name" required>
+  </div>
+
+  <div class="mb-3">
+    <label>Phone</label>
+    <input type="text" class="form-control" ng-model="customer.phone">
+  </div>
+<div class="mb-3">
+    <label>Date of Birth</label>
+    <input type="date" class="form-control" ng-model="customer.dob">
+</div>
+<div class="mb-3">
+    <label>Age</label>
+    <input type="number" class="form-control" ng-model="customer.age" readonly>
+</div>
+<div class="text-danger mb-2" ng-show="ageError">
+    <small><b>⚠ {{ ageError }}</b></small>
+</div>
+  <div class="mb-3">
+    <label>Gender</label>
+    <select class="form-control" ng-model="customer.gender">
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label>Email</label>
+    <input type="email" class="form-control" ng-model="customer.email">
+  </div>
+
+  <div class="mb-3">
+    <label>Aadhar</label>
+    <input type="text" class="form-control" ng-model="customer.aadhar_no">
+  </div>
+
+  <hr>
+
+  <!-- Address Details -->
+  <h5>Address</h5>
+
+  <div class="mb-2">
+    <input class="form-control" placeholder="Address Type" ng-model="address.address_type">
+  </div>
+
+  <div class="mb-2">
+    <input class="form-control" placeholder="Line 1" ng-model="address.address_line1">
+  </div>
+
+  <div class="mb-2">
+    <input class="form-control" placeholder="Line 2" ng-model="address.address_line2">
+  </div>
+<div class="mb-2 position-relative">
+  <label>City</label>
+  <input type="text"
+         class="form-control"
+         name="city"
+         ng-model="address.city"
+         ng-change="filterCities()"
+         ng-blur="hideCitiesDelayed()"
+         autocomplete="off"
+         required>
+  <ul class="list-group position-absolute w-100"
+      ng-show="filteredCities.length > 0"
+      ng-mousedown="$event.preventDefault()"
+      style="z-index:9999; max-height:200px; overflow-y:auto;">
+    <li class="list-group-item"
+        ng-repeat="city in filteredCities"
+        ng-click="selectCity(city)"
+        style="cursor:pointer">
+      {{city}}
+    </li>
+  </ul>
+</div>
+<div class="text-danger" ng-show="empForm.city.$touched">
+  <small ng-show="empForm.city.$error.required">City is required</small>
+</div>
+  <input type="number" class="form-control" placeholder="Pincode" ng-model="address.pincode">
+
+  <button type="submit" class="btn btn-success">
+    {{editMode ? 'Update' : 'Save'}}
+  </button>
+
+</form>

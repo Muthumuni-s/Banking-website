@@ -1,0 +1,31 @@
+var app = angular.module("bankApp", ["ngRoute"]);
+app.config(function($routeProvider){
+$routeProvider
+.when("/login",{
+    templateUrl:"view/login.html",
+    controller:"loginCtrl"
+})
+.when("/dashboard",{
+    templateUrl:"view/dashboard.html",
+    controller:"dashboardCtrl"
+})
+.when("/employee",{
+    templateUrl:"view/employeetables.html",
+    controller:"employeeCtrl"
+})
+.when("/customer",{
+    templateUrl:"view/customertables.html",
+    controller:"customerCtrl"
+})
+.when("/account",{
+    templateUrl:"view/accounttable.html",
+    controller:"accountCtrl"
+})
+.when("/branch",{
+    templateUrl:"view/branchtable.html",
+    controller:"branchCtrl"
+})
+.otherwise({
+    redirectTo:"/login"
+});
+});

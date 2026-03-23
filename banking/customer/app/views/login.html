@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html ng-app="custApp">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Login</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- AngularJS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-route.min.js"></script>
+
+    <!-- App scripts -->
+    <script src="app/app.js"></script>
+    <script src="app/services/customerService.js"></script>
+    <script src="app/controllers/loginCtrl.js"></script>
+
+    <style>
+        body { background-color: #e0f7fa; }
+        .login-card { background-color: #94a8ac; }
+        .login-btn { background-color:#5d7f85; color: #fff; font-weight: bold; }
+        .signup-link { color: black; text-decoration: underline; }
+        .login-header { color: #111414; }
+    </style>
+</head>
+<body>
+    <div class="container d-flex justify-content-center align-items-center" style="min-height:100vh;">
+        <div class="col-md-5 col-lg-4 p-5 shadow rounded login-card">
+            <h2 class="text-center mb-4 login-header">Customer Login</h2>
+
+            <form ng-submit="login()">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" ng-model="loginData.email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" ng-model="loginData.password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn w-100 login-btn">Login</button>
+            </form>
+
+            <p class="text-center mt-3">
+                New user? <a href="#!/signup" class="signup-link">Activate your account</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

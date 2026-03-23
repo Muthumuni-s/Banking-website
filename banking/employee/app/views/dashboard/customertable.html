@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html ng-app="empApp">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer CRUD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="/banking/employee/plugins/angular.min.js"></script>
+    <script src="/banking/employee/plugins/angular-route.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        th.sortable { cursor: pointer; white-space: nowrap; }
+        th.sortable .sort-icon { font-size: 11px; opacity: 0.5; margin-left: 4px; }
+        th.sortable:hover .sort-icon { opacity: 1; }
+        th.active-sort .sort-icon { opacity: 1; color: #0d6efd; }
+    </style>
+</head>
+<body ng-controller="customerCtrl">
+
+<div class="container mt-4">
+    <h3 class="mb-4 text-center">Customer Table</h3>
+
+    <!-- Controls -->
+    <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+        <button class="btn btn-primary" ng-click="openAddModal()">
+            <i class="bi bi-plus-circle"></i> Add Customer
+        </button>
+
+        <input type="text" class="form-control ms-auto"
+               style="max-width:260px"
+               placeholder="Search customers..."
+               ng-model="searchText"
+               ng-change="setPage(1)">
+
+        <div class="d-flex align-items-center gap-2">
+            <label class="mb-0 text-secondary small">Rows:</label>
+            <select class="form-select form-select-sm w-auto"
+                    ng-model="pageSize"
+                    ng-options="n for n in pageSizeOptions"
+                    ng-change="setPage(1)">
+            </select>
+        </div>
+
+        <button class="btn btn-secondary" ng-click="gotoback()">Back</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive border rounded">
+        <table class="table table-bordered table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="sortable" ng-click="setSortCol('cust_name')"
+                        ng-class="{'active-sort': sortCol === 'cust_name'}">
+                        Name <span class="sort-icon" ng-bind="getSortIcon('cust_name')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('phone')"
+                        ng-class="{'active-sort': sortCol === 'phone'}">
+                        Phone <span class="sort-icon" ng-bind="getSortIcon('phone')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('dob')"
+                        ng-class="{'active-sort': sortCol === 'dob'}">
+                        DOB <span class="sort-icon" ng-bind="getSortIcon('dob')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('age')"
+                        ng-class="{'active-sort': sortCol === 'age'}">
+                        Age <span class="sort-icon" ng-bind="getSortIcon('age')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('gender')"
+                        ng-class="{'active-sort': sortCol === 'gender'}">
+                        Gender <span class="sort-icon" ng-bind="getSortIcon('gender')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('email')"
+                        ng-class="{'active-sort': sortCol === 'email'}">
+                        Email <span class="sort-icon" ng-bind="getSortIcon('email')"></span>
+                    </th>
+                    <th class="sortable" ng-click="setSortCol('aadhar_no')"
+                        ng-class="{'active-sort': sortCol === 'aadhar_no'}">
+                        Aadhar <span class="sort-icon" ng-bind="getSortIcon('aadhar_no')"></span>
+                    </th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-if="getPagedData().length === 0">
+                    <td colspan="8" class="text-center text-muted py-4">No customers found</td>
+                </tr>
+                <tr ng-repeat="c in getPagedData()">
+                    <td>{{c.cust_name}}</td>
+                    <td>{{c.phone}}</td>
+                    <td>{{c.dob | date:'yyyy-MM-dd'}}</td>
+                    <td>{{c.age}}</td>
+                    <td>{{c.gender}}</td>
+                    <td>{{c.email}}</td>
+                    <td>{{c.aadhar_no}}</td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn btn-warning btn-sm" ng-click="editCustomer(c)">Edit</button>
+                            <button class="btn btn-danger btn-sm"  ng-click="deleteCustomer(c.cust_id)">Delete</button>
+                            <button class="btn btn-info btn-sm"    ng-click="viewCustomer(c)">View</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+        <small class="text-muted">{{getPaginationInfo()}}</small>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                <a class="page-link" ng-click="setPage(currentPage - 1)">&laquo;</a>
+            </li>
+            <li class="page-item"
+                ng-repeat="p in getPageNumbers()"
+                ng-class="{active: p === currentPage}">
+                <a class="page-link" ng-click="setPage(p)">{{p}}</a>
+            </li>
+            <li class="page-item" ng-class="{disabled: currentPage === totalPages()}">
+                <a class="page-link" ng-click="setPage(currentPage + 1)">&raquo;</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal fade" id="customerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">{{modalTitle}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form ng-submit="saveCustomer()">
+            <div class="mb-3">
+                <label>Name</label>
+                <input type="text" class="form-control" ng-model="customerData.cust_name" required>
+            </div>
+            <div class="mb-3">
+                <label>Phone</label>
+                <input type="text" class="form-control" ng-model="customerData.phone" required>
+            </div>
+            <div class="mb-3">
+                <label>Date of Birth</label>
+                <input type="date" class="form-control" ng-model="customer.dob">
+            </div>
+            <div class="mb-3">
+                <label>Age</label>
+                <input type="number" class="form-control" ng-model="customer.age" readonly>
+            </div>
+            <div class="text-danger mb-2" ng-show="ageError">
+                <small><b>{{ ageError }}</b></small>
+            </div>
+            <div class="mb-3">
+                <label>Gender</label>
+                <select class="form-select" ng-model="customerData.gender" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Email</label>
+                <input type="email" class="form-control" ng-model="customerData.email" required>
+            </div>
+            <div class="mb-3">
+                <label>Aadhar</label>
+                <input type="text" class="form-control" ng-model="customerData.aadhar_no" required>
+            </div>
+            <button type="submit" class="btn btn-success">{{modalButton}}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="viewCustomerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title">Customer Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Name:</strong> {{currentCustomer.cust_name}}</p>
+        <p><strong>Phone:</strong> {{currentCustomer.phone}}</p>
+        <p><strong>DOB:</strong> {{currentCustomer.dob | date:'yyyy-MM-dd'}}</p>
+        <p><strong>Age:</strong> {{currentCustomer.age}}</p>
+        <p><strong>Gender:</strong> {{currentCustomer.gender}}</p>
+        <p><strong>Email:</strong> {{currentCustomer.email}}</p>
+        <p><strong>Aadhar:</strong> {{currentCustomer.aadhar_no}}</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
